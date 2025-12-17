@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英语学习 Demo - 每日一句</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            border: "hsl(214.3 31.8% 91.4%)",
+            input: "hsl(214.3 31.8% 91.4%)",
+            ring: "hsl(222.2 84% 4.9%)",
+            background: "hsl(0 0% 100%)",
+            foreground: "hsl(222.2 84% 4.9%)",
+            primary: {
+              DEFAULT: "hsl(222.2 47.4% 11.2%)",
+              foreground: "hsl(210 40% 98%)",
+            },
+            secondary: {
+              DEFAULT: "hsl(210 40% 96.1%)",
+              foreground: "hsl(222.2 47.4% 11.2%)",
+            },
+            muted: {
+              DEFAULT: "hsl(210 40% 96.1%)",
+              foreground: "hsl(215.4 16.3% 46.9%)",
+            },
+            accent: {
+              DEFAULT: "hsl(210 40% 96.1%)",
+              foreground: "hsl(222.2 47.4% 11.2%)",
+            },
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .card {
+      background: white;
+      border: 1px solid hsl(214.3 31.8% 91.4%);
+      border-radius: 0.5rem;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <main class="min-h-screen py-8 px-4">
+    <div class="max-w-2xl mx-auto space-y-6">
+      
+      <!-- 今日学习目标 -->
+      <div class="card p-6 bg-[hsl(222.2,47.4%,11.2%)] text-white">
+        <h2 class="text-sm font-medium mb-2">今日学习目标</h2>
+        <p class="text-lg">今天你会学会：如何用一句话表达「早该想到」</p>
+      </div>
+
+      <!-- 英文原句 -->
+      <div class="card p-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">英文原句</h3>
+        <p class="text-2xl font-medium mb-4">I should have seen this coming.</p>
+      </div>
+
+      <!-- 一句话中文 -->
+      <div class="card p-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">一句话中文</h3>
+        <p class="text-lg">我早该想到会这样。</p>
+      </div>
+
+      <!-- 关键词 -->
+      <div class="card p-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">关键词</h3>
+        <ul class="space-y-2">
+          <li class="flex gap-2">
+            <span class="font-medium">should have:</span>
+            <span class="text-gray-500">本该却没有</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="font-medium">see this coming:</span>
+            <span class="text-gray-500">预料到</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- 使用场景 -->
+      <div class="card p-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">使用场景</h3>
+        <p class="leading-relaxed">当事情发生后，你意识到其实之前有迹象时使用。</p>
+      </div>
+
+      <!-- 试着改写一句 -->
+      <div class="card p-6">
+        <h3 class="text-sm font-medium text-gray-500 mb-3">试着改写一句</h3>
+        <p class="text-sm text-gray-500 mb-4">请用类似的结构写一句话，或者改写这个句子：</p>
+        <textarea
+          id="userInput"
+          placeholder="例如：I should have studied harder..."
+          class="w-full min-h-[100px] mb-4 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900"
+        ></textarea>
+        <div class="flex gap-2">
+          <button 
+            id="submitBtn"
+            onclick="handleSubmit()"
+            class="px-4 py-2 bg-[hsl(222.2,47.4%,11.2%)] text-white rounded-md hover:bg-[hsl(222.2,47.4%,15%)] disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            提交
+          </button>
+          <button 
+            id="resetBtn"
+            onclick="handleReset()"
+            class="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 hidden"
+          >
+            重新输入
+          </button>
+        </div>
+      </div>
+
+      <!-- 反馈文案 -->
+      <div id="feedbackCard" class="card p-6 bg-gray-100 border-gray-300 hidden">
+        <div class="space-y-2">
+          <p class="text-lg">👍 很不错，这个表达在真实对话中很常见</p>
+          <p class="text-sm text-gray-500">已经能被外国人理解</p>
+        </div>
+      </div>
+
+      <!-- 今日收获确认 -->
+      <div id="summaryCard" class="card p-6 bg-gray-50 border-gray-300 hidden">
+        <h3 class="text-sm font-medium text-gray-500 mb-2">今日收获确认</h3>
+        <p class="text-lg font-medium">今天你学会了：表达事后明白 / 后悔的一种地道方式</p>
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center text-sm text-gray-500 py-4">
+        <p>每天 5 分钟，轻松学英语 ☕️</p>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const userInput = document.getElementById('userInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const feedbackCard = document.getElementById('feedbackCard');
+    const summaryCard = document.getElementById('summaryCard');
+
+    // 监听输入变化，更新提交按钮状态
+    userInput.addEventListener('input', function() {
+      submitBtn.disabled = !this.value.trim();
+    });
+
+    function handleSubmit() {
+      if (userInput.value.trim()) {
+        // 禁用输入和提交按钮
+        userInput.disabled = true;
+        submitBtn.disabled = true;
+        
+        // 显示重置按钮
+        resetBtn.classList.remove('hidden');
+        
+        // 显示反馈和总结卡片
+        feedbackCard.classList.remove('hidden');
+        summaryCard.classList.remove('hidden');
+        
+        // 平滑滚动到反馈区域
+        feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function handleReset() {
+      // 清空输入
+      userInput.value = '';
+      userInput.disabled = false;
+      
+      // 重置按钮状态
+      submitBtn.disabled = true;
+      resetBtn.classList.add('hidden');
+      
+      // 隐藏反馈和总结卡片
+      feedbackCard.classList.add('hidden');
+      summaryCard.classList.add('hidden');
+      
+      // 聚焦输入框
+      userInput.focus();
+    }
+
+    // 初始化时禁用提交按钮
+    submitBtn.disabled = true;
+  </script>
+</body>
+</html>
